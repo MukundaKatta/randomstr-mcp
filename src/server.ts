@@ -53,6 +53,7 @@ export function generate(opts: {
   alphabet?: Alphabet;
   custom?: string;
 }): string {
+  if (!Number.isInteger(opts.length)) throw new Error('length must be an integer');
   if (opts.length < 1 || opts.length > 1024) throw new Error('length must be in [1, 1024]');
   const choice = opts.alphabet ?? 'alphanumeric';
   let pool: string;

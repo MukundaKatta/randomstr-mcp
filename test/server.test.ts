@@ -34,6 +34,23 @@ test('rejects length out of range', () => {
   assert.throws(() => generate({ length: 5000 }));
 });
 
+test('rejects non-integer length', () => {
+  assert.throws(() => generate({ length: 1.5 }), /integer/);
+  assert.throws(() => generate({ length: NaN }), /integer/);
+  assert.throws(() => generate({ length: Infinity }));
+});
+
+test('alpha produces only [A-Za-z]', () => {
+  const s = generate({ length: 40, alphabet: 'alpha' });
+  assert.equal(s.length, 40);
+  assert.match(s, /^[A-Za-z]+$/);
+});
+
+test('base64 produces only standard base64 chars', () => {
+  const s = generate({ length: 100, alphabet: 'base64' });
+  assert.match(s, /^[A-Za-z0-9+/]+$/);
+});
+
 test('rejects empty custom alphabet', () => {
   assert.throws(() => generate({ length: 8, alphabet: 'custom', custom: '' }));
 });
@@ -42,6 +59,11 @@ test('strings are unique', () => {
   const set = new Set();
   for (let i = 0; i < 100; i++) set.add(generate({ length: 32 }));
   assert.equal(set.size, 100);
+});
+
+test('pickFrom rejects empty and oversized alphabets', () => {
+  assert.throws(() => pickFrom('', 4), /empty alphabet/);
+  assert.throws(() => pickFrom('x'.repeat(257), 4), /<= 256/);
 });
 
 test('uniform: each char in small alphabet appears across many samples', () => {
